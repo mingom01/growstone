@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>돌 키우기</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  width:100%;
+  height:100vh;
+  overflow:hidden;
+  background:linear-gradient(to bottom,#8fd3ff,#e8f8ff);
+}
+
+/* 공통 */
+
+.screen{
+  width:100%;
+  height:100vh;
+  animation:fade 0.25s;
+}
+
+@keyframes fade{
+
+  from{
+    opacity:0;
+  }
+
+  to{
+    opacity:1;
+  }
+
+}
+
+/* 게임 */
+
+#gameScreen{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* 상점 / 강화 */
+
+#shopScreen,
+#upgradeScreen{
+  display:none;
+}
+
+/* 상단 */
+
+.top-bar{
+  width:100%;
+
+  position:absolute;
+  top:0;
+  left:0;
+
+  padding:20px;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+
+/* 왼쪽 */
+
+.left-ui{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+/* 돈 */
+
+.money-icon{
+  width:42px;
+  height:42px;
+
+  image-rendering:pixelated;
+
+  user-select:none;
+  -webkit-user-drag:none;
+}
+
+.money{
+  font-size:30px;
+  font-weight:bold;
+  color:gold;
+
+  user-select:none;
+}
+
+/* 오른쪽 버튼 */
+
+.right-ui{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+/* 버튼 */
+
+.ui-btn{
+  padding:8px 16px;
+
+  border:none;
+  border-radius:14px;
+
+  background:white;
+
+  font-size:17px;
+  font-weight:bold;
+
+  cursor:pointer;
+
+  transition:
+    transform 0.18s ease,
+    opacity 0.15s ease;
+
+  box-shadow:0 4px 10px rgba(0,0,0,0.15);
+
+  user-select:none;
+}
+
+/* 버튼 hover */
+
+.ui-btn:hover{
+  transform:scale(1.06);
+}
+
+/* 강화 버튼 */
+
+.enhance-btn:hover{
+  transform:translateX(-50%) scale(1.06);
+}
+
+/* 버튼 클릭 */
+
+.ui-btn:active{
+  opacity:0.6;
+}
+
+/* 돌 정보 */
+
+.rock-info{
+  position:absolute;
+
+  top:15px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  text-align:center;
+
+  user-select:none;
+}
+
+.rock-name{
+  font-size:42px;
+  font-weight:bold;
+  color:#222;
+}
+
+.rock-level{
+  font-size:24px;
+  color:#444;
+
+  margin-top:4px;
+}
+
+/* 메인 돌 */
+
+.rock{
+  width:270px;
+
+  cursor:pointer;
+
+  user-select:none;
+  -webkit-user-drag:none;
+
+  transition:
+    transform 0.08s,
+    filter 0.2s;
+
+  image-rendering:pixelated;
+
+  filter:
+    drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+}
+
+.rock:active{
+  transform:scale(0.93);
+}
+
+/* 강화 돌 */
+
+#upgradeRock{
+  width:220px;
+
+  position:absolute;
+
+  top:42%;
+  left:50%;
+
+  transform:translate(-50%,-50%);
+
+  cursor:pointer;
+
+  user-select:none;
+  -webkit-user-drag:none;
+
+  image-rendering:pixelated;
+
+  filter:
+    drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+}
+
+/* 클릭당 돈 */
+
+.click-money-text{
+  position:absolute;
+
+  top:15%;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  font-size:24px;
+  font-weight:bold;
+
+  color:#222;
+
+  user-select:none;
+}
+
+/* 제목 */
+
+.screen-title{
+  font-size:42px;
+  font-weight:bold;
+  color:#222;
+
+  user-select:none;
+}
+
+/* 돌아가기 */
+
+.back-btn{
+  position:absolute;
+
+  top:20px;
+  left:20px;
+}
+
+/* 상점 카테고리 */
+
+.shop-top{
+  position:absolute;
+
+  top:15px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  display:flex;
+  align-items:center;
+
+  gap:50px;
+}
+
+/* 상점 내용 */
+
+#shopContent{
+  position:absolute;
+
+  top:130px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  width:100%;
+  max-width:700px;
+
+  overflow:hidden;
+}
+
+/* 상점 슬라이더 */
+
+#shopSlider{
+
+  transition:transform 0.22s ease;
+
+  display:flex;
+  flex-direction:column;
+
+  gap:120px;
+}
+
+/* 상점 페이지 */
+
+.shop-page{
+  min-height:300px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  font-size:28px;
+  font-weight:bold;
+
+  color:#666;
+}
+
+/* 강화 정보 */
+
+.upgrade-info{
+  position:absolute;
+
+  bottom:165px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  text-align:center;
+
+  font-size:20px;
+  font-weight:bold;
+
+  color:#222;
+
+  user-select:none;
+}
+
+/* 강화 버튼 */
+
+.enhance-btn{
+  position:absolute;
+
+  bottom:85px;
+  left:50%;
+
+  transform:translateX(-50%);
+}
+
+/* 강화 이펙트 */
+
+.upgrade-effect{
+  animation:upgradeFlash 0.35s;
+}
+
+@keyframes upgradeFlash{
+
+  0%{
+    transform:translate(-50%,-50%) scale(1);
+
+    filter:
+      drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+  }
+
+  50%{
+    transform:translate(-50%,-50%) scale(1.2);
+
+    filter:
+      drop-shadow(0 0 35px orange)
+      drop-shadow(0 0 60px red);
+  }
+
+  100%{
+    transform:translate(-50%,-50%) scale(1);
+
+    filter:
+      drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+  }
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- 게임 -->
+<div id="gameScreen" class="screen">
+
+  <div class="top-bar">
+
+    <!-- 돈 -->
+    <div class="left-ui">
+
+      <img
+        src="https://cdn-icons-png.flaticon.com/512/272/272525.png"
+        class="money-icon"
+      >
+
+      <div
+        class="money"
+        id="money"
+      >
+        0
+      </div>
+
+    </div>
+
+    <!-- 버튼 -->
+    <div class="right-ui">
+
+      <button
+        class="ui-btn"
+        id="shopBtn"
+      >
+        🛒 상점
+      </button>
+
+      <button
+        class="ui-btn"
+        id="upgradeBtn"
+      >
+        ⚒️ 강화
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- 돌 정보 -->
+  <div class="rock-info">
+
+    <div class="rock-name">
+      평범한 돌
+    </div>
+
+    <div
+      class="rock-level"
+      id="levelText"
+    >
+      Lv.1
+    </div>
+
+  </div>
+
+  <!-- 돌 -->
+  <img
+    src="https://cdn-icons-png.flaticon.com/512/15837/15837783.png"
+    class="rock"
+    id="rock"
+  >
+
+</div>
+
+<!-- 상점 -->
+<div id="shopScreen" class="screen">
+
+  <!-- 돌아가기 -->
+  <button
+    class="ui-btn back-btn"
+    id="shopBackBtn"
+  >
+    ⮜ 돌아가기
+  </button>
+
+  <!-- 상점 상단 -->
+  <div class="shop-top">
+
+    <button
+      class="ui-btn"
+      id="materialShopBtn"
+    >
+      재료 상점
+    </button>
+
+    <div class="screen-title">
+      상점
+    </div>
+
+    <button
+      class="ui-btn"
+      id="cosmeticShopBtn"
+    >
+      치장품 상점
+    </button>
+
+  </div>
+
+  <!-- 상점 내용 -->
+  <div id="shopContent">
+
+    <div id="shopSlider">
+
+      <!-- 재료 상점 -->
+      <div class="shop-page">
+
+        아직 재료가 없습니다...
+
+      </div>
+
+      <!-- 치장품 상점 -->
+      <div class="shop-page">
+
+        아직 치장품이 없습니다...
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 강화 -->
+<div id="upgradeScreen" class="screen">
+
+  <button
+    class="ui-btn back-btn"
+    id="upgradeBackBtn"
+  >
+    ⮜ 돌아가기
+  </button>
+
+  <div class="screen-title"
+    style="
+      position:absolute;
+      top:15px;
+      left:50%;
+
+      transform:translateX(-50%);
+    "
+  >
+    강화
+  </div>
+
+  <!-- 강화 돌 -->
+  <img
+    src="https://cdn-icons-png.flaticon.com/512/15837/15837783.png"
+    class="rock"
+    id="upgradeRock"
+  >
+
+  <!-- 클릭당 돈 -->
+  <div
+    class="click-money-text"
+    id="clickMoneyText"
+  >
+    클릭당 돈 : 1원
+  </div>
+
+  <!-- 강화 정보 -->
+  <div
+    class="upgrade-info"
+    id="upgradeInfo"
+  >
+  </div>
+
+  <!-- 강화 버튼 -->
+  <button
+    class="ui-btn enhance-btn"
+    id="enhanceBtn"
+  >
+    ⚒️ 강화하기
+  </button>
+
+</div>
+
+<script>
+
+/* 데이터 */
+
+let money = 0;
+let level = 1;
+
+/* 상점 상태 */
+
+let currentShop = "material";
+
+/* 강화 데이터 */
+
+const upgrades = {
+
+  1:{cost:30,click:3,chance:100},
+  2:{cost:100,click:5,chance:100},
+  3:{cost:500,click:10,chance:100},
+  4:{cost:1000,click:20,chance:100},
+  5:{cost:2000,click:30,chance:100},
+  6:{cost:5000,click:50,chance:100},
+  7:{cost:10000,click:75,chance:100},
+  8:{cost:20000,click:100,chance:100},
+  9:{cost:30000,click:150,chance:100}
+
+};
+
+/* 요소 */
+
+const moneyText =
+  document.getElementById("money");
+
+const levelText =
+  document.getElementById("levelText");
+
+const clickMoneyText =
+  document.getElementById("clickMoneyText");
+
+const rock =
+  document.getElementById("rock");
+
+const upgradeRock =
+  document.getElementById("upgradeRock");
+
+const gameScreen =
+  document.getElementById("gameScreen");
+
+const shopScreen =
+  document.getElementById("shopScreen");
+
+const upgradeScreen =
+  document.getElementById("upgradeScreen");
+
+const shopBtn =
+  document.getElementById("shopBtn");
+
+const upgradeBtn =
+  document.getElementById("upgradeBtn");
+
+const shopBackBtn =
+  document.getElementById("shopBackBtn");
+
+const upgradeBackBtn =
+  document.getElementById("upgradeBackBtn");
+
+const enhanceBtn =
+  document.getElementById("enhanceBtn");
+
+const upgradeInfo =
+  document.getElementById("upgradeInfo");
+
+const materialShopBtn =
+  document.getElementById("materialShopBtn");
+
+const cosmeticShopBtn =
+  document.getElementById("cosmeticShopBtn");
+
+const shopSlider =
+  document.getElementById("shopSlider");
+
+/* 효과음 */
+
+const enhanceSound =
+  new Audio(
+    "https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"
+  );
+
+/* UI */
+
+function updateUI(){
+
+  moneyText.innerHTML = money;
+
+  levelText.innerHTML =
+    "Lv." + level;
+
+  const clickMoney =
+    level === 1
+    ? 1
+    : upgrades[level - 1].click;
+
+  clickMoneyText.innerHTML =
+    "클릭당 돈 : "
+    + clickMoney
+    + "원";
+
+}
+
+/* 돌 이미지 연동 */
+
+function syncRockImage(){
+
+  upgradeRock.src =
+    rock.src;
+
+}
+
+/* 강화 정보 */
+
+function updateUpgradeInfo(){
+
+  if(level >= 10){
+
+    upgradeInfo.innerHTML =
+      "최대 레벨입니다";
+
+    return;
+
+  }
+
+  const data =
+    upgrades[level];
+
+  upgradeInfo.innerHTML =
+    "필요 돈 : "
+    + data.cost
+    + "원<br>"
+    + "성공 확률 : "
+    + data.chance
+    + "%<br>"
+    + "강화 후 클릭당 "
+    + data.click
+    + "원";
+
+}
+
+/* 화면 전환 */
+
+function showScreen(screen){
+
+  gameScreen.style.display = "none";
+  shopScreen.style.display = "none";
+  upgradeScreen.style.display = "none";
+
+  screen.style.display =
+    screen === gameScreen
+    ? "flex"
+    : "block";
+
+}
+
+/* 돌 클릭 */
+
+rock.onclick = function(){
+
+  const clickMoney =
+    level === 1
+    ? 1
+    : upgrades[level - 1].click;
+
+  money += clickMoney;
+
+  updateUI();
+
+};
+
+/* 상점 */
+
+shopBtn.onclick = function(){
+
+  currentShop = "material";
+
+  shopSlider.style.transform =
+    "translateY(0px)";
+
+  showScreen(shopScreen);
+
+};
+
+shopBackBtn.onclick = function(){
+
+  showScreen(gameScreen);
+
+};
+
+/* 재료 상점 */
+
+materialShopBtn.onclick = function(){
+
+  if(currentShop === "material"){
+    return;
+  }
+
+  currentShop = "material";
+
+  shopSlider.style.transform =
+    "translateY(0px)";
+
+};
+
+/* 치장품 상점 */
+
+cosmeticShopBtn.onclick = function(){
+
+  if(currentShop === "cosmetic"){
+    return;
+  }
+
+  currentShop = "cosmetic";
+
+  shopSlider.style.transform =
+    "translateY(-420px)";
+
+};
+
+/* 강화 */
+
+upgradeBtn.onclick = function(){
+
+  syncRockImage();
+
+  showScreen(upgradeScreen);
+
+  updateUpgradeInfo();
+
+};
+
+/* 돌아가기 */
+
+upgradeBackBtn.onclick = function(){
+
+  showScreen(gameScreen);
+
+};
+
+/* 강화 */
+
+enhanceBtn.onclick = function(){
+
+  if(level >= 10){
+    return;
+  }
+
+  const data =
+    upgrades[level];
+
+  /* 돈 부족 */
+
+  if(money < data.cost){
+
+    enhanceBtn.innerHTML =
+      "강화 불가";
+
+    setTimeout(function(){
+
+      enhanceBtn.innerHTML =
+        "⚒️ 강화하기";
+
+    },1000);
+
+    return;
+
+  }
+
+  /* 돈 차감 */
+
+  money -= data.cost;
+
+  updateUI();
+
+  /* 효과음 */
+
+  enhanceSound.currentTime = 0;
+
+  enhanceSound.play();
+
+  /* 이펙트 */
+
+  upgradeRock.classList.add(
+    "upgrade-effect"
+  );
+
+  setTimeout(function(){
+
+    upgradeRock.classList.remove(
+      "upgrade-effect"
+    );
+
+  },350);
+
+  /* 강화 성공 */
+
+  const random =
+    Math.random() * 100;
+
+  if(random <= data.chance){
+
+    setTimeout(function(){
+
+      level++;
+
+      updateUI();
+
+      updateUpgradeInfo();
+
+      syncRockImage();
+
+      enhanceBtn.innerHTML =
+        "강화 성공!";
+
+      setTimeout(function(){
+
+        enhanceBtn.innerHTML =
+          "⚒️ 강화하기";
+
+      },1000);
+
+    },350);
+
+  }
+
+};
+
+/* 초기화 */
+
+updateUI();
+
+updateUpgradeInfo();
+
+syncRockImage();
+
+</script>
+
+</body>
+</html>
